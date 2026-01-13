@@ -1,0 +1,770 @@
+<!doctype html>
+<!--
+  Indica al navegador que este documento usa HTML5.
+  Debe ser la primera línea del documento para asegurar compatibilidad moderna.
+-->
+<html lang="es">
+<!-- lang="es" ayuda a motores de búsqueda y lectores de pantalla a saber que el contenido está en español -->
+<head>
+  <meta charset="utf-8" />
+  <!--
+    Define la codificación de caracteres (UTF-8).
+    Esto permite usar acentos, caracteres especiales y emojis sin problemas.
+  -->
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <!--
+    Hace la página responsive: el ancho del viewport coincide con el ancho del dispositivo
+    y la escala inicial es 1. Es esencial para que la web se vea bien en móviles.
+  -->
+  <title>Organizador Mágico ✨</title>
+  <!--
+    Texto que aparece en la pestaña del navegador y cuando guardas la página como favorito.
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <!--
+    Carga dos fuentes desde Google Fonts:
+    - "Cinzel" para títulos y acentos.
+    - "IM Fell English SC" para el cuerpo, que da un aspecto clásico/antiguo.
+    Se usa rel="stylesheet" para incluir las reglas @font-face automáticamente.
+  -->
+  <link rel="shortcut icon" href="./icon/icono.png" type="image/x-icon" id="ico">
+  <!--
+    Define el icono (favicon) que aparece en la pestaña del navegador.
+    - href: ruta al archivo del icono.
+    - type: tipo MIME. El id="ico" permite seleccionar este elemento desde JS si se necesitara.
+  -->
+
+  <style>
+    /*
+      Bloque de estilos internos (CSS).
+      Mantener CSS en <style> es cómodo para ejemplos/single-file apps.
+      En proyectos reales, es mejor separar en un .css.
+    */
+
+    /* Variables CSS globales para mantener coherencia de colores y tamaños */
+    :root{
+      --bg:#f2e4c9;           /* color de fondo de la página */
+      --card:#fff9ec;         /* fondo de las tarjetas */
+      --accent1:#7c1d1d;      /* color principal (rojizo) para títulos */
+      --accent2:#d4af37;      /* color dorado para bordes/acentos */
+      --shadow:0 6px 18px rgba(0,0,0,0.1); /* sombra suave para elevar tarjetas */
+      --radius:12px;         /* radio de borde estándar */
+      --ink:#2d1b12;         /* color del texto principal */
+    }
+
+    /* Reset ligero: hace que el box model sea más predecible y quita márgenes por defecto */
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    /* Estilos generales del body (fuente, color, espaciado y fondo) */
+    body{
+      font-family:"IM Fell English SC", serif; /* tipo de letra para el cuerpo */
+      color:var(--ink);                        /* color principal del texto */
+      padding:18px;                            /* espacio alrededor del contenido en pantallas grandes */
+      background:var(--bg);                    /* color de fondo general */
+    }
+
+    /* Encabezado centrado con separación inferior */
+    header{text-align:center;margin-bottom:20px;}
+
+    /* Estilo del título principal */
+    h1{
+      font-family:"Cinzel", serif;             /* fuente de los títulos para contraste */
+      font-size:28px;                          /* tamaño cómodo para encabezado */
+      color:var(--accent1);                    /* color destacado */
+      text-shadow:1px 1px 0 #00000020;         /* sutil sombra para legibilidad sobre fondos claros */
+      margin-bottom:6px;
+    }
+
+    /* Subtítulo o lead con tipografía similar a los títulos (más pequeño) */
+    p.lead{
+      font-family:"Cinzel", serif;
+      color:#4a2a18;
+      font-size:15px;
+    }
+
+    /* Contenedor principal centrado y con ancho máximo para legibilidad */
+    .app{max-width:900px;margin:0 auto;}
+
+    /* Estilo base para las "tarjetas" de la UI */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+      border:2px solid var(--accent2); /* borde dorado para casar con tema mágico */
+    }
+
+    /* Subtítulos dentro de las tarjetas */
+    .card h2{
+      font-family:"Cinzel", serif;
+      font-size:18px;
+      color:var(--accent1);
+      margin-bottom:10px;
+      border-bottom:1px solid var(--accent2); /* línea separadora */
+      padding-bottom:4px;
+    }
+
+    /* Formularios en columna con separación entre campos */
+    form{display:flex;flex-direction:column;gap:10px;}
+    label{font-size:14px;color:#5b3a23;}
+
+    /* Inputs, selects y textarea comparten estilos para coherencia */
+    input,select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #cbb994;         /* borde suave */
+      border-radius:8px;
+      font-size:15px;
+      font-family:"IM Fell English SC", serif;
+      background:#fffef8;               /* ligero fondo para distinguir del card */
+      color:var(--ink);
+    }
+
+    /* textarea permite redimensionado vertical y tiene una altura mínima */
+    textarea{resize:vertical;min-height:70px;}
+
+    /* Fila de botones: alineada a la derecha con separación */
+    .btn-row{
+      display:flex;
+      flex-wrap:wrap; /* en pantallas pequeñas se apilan */
+      gap:8px;
+      justify-content:flex-end;
+    }
+
+    /* Estilos comunes a todos los botones */
+    button{
+      border:0;
+      cursor:pointer;
+      font-weight:600;
+      padding:10px 14px;
+      border-radius:10px;
+      font-size:14px;
+      transition:0.2s;         /* transición para hover */
+      font-family:"Cinzel", serif;
+    }
+
+    /* Botón principal con gradiente oscuro y borde dorado */
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent1),#471111);
+      color:var(--accent2);
+      border:2px solid var(--accent2);
+    }
+    .btn-primary:hover{filter:brightness(1.1);} /* ligero aclarado al pasar el ratón */
+
+    /* Botón secundario "ghost" (sin relleno fuerte) */
+    .btn-ghost{
+      background:#fffaf0;
+      border:1px solid var(--accent2);
+      color:var(--accent1);
+    }
+
+    .small{padding:8px 10px;font-size:13px;} /* clase para botones tamaño reducido */
+
+    /* Estilos para contenedores <details> (cada categoría) */
+    details{
+      background:var(--card);
+      border-radius:12px;
+      margin-bottom:12px;
+      box-shadow:var(--shadow);
+      border:2px solid var(--accent2);
+    }
+    summary{
+      list-style:none;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      cursor:pointer; /* indica que es interactivo */
+    }
+    summary h3{
+      font-family:"Cinzel", serif;
+      font-size:17px;
+      color:var(--accent1);
+    }
+
+    /* Pequeña insignia dorada que muestra el número de elementos */
+    .gold-badge{
+      background:var(--accent2);
+      color:#3a2a10;
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    /* Contenido interno de cada categoría */
+    .content{
+      padding:12px 16px 16px;
+      border-top:1px dashed #b99a52; /* separación visual suave */
+    }
+
+    /* Caja que representa cada enlace/archivo dentro de una categoría */
+    .link-item{
+      background:#fffdf3;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid #e7d8a3;
+      margin-bottom:8px;
+    }
+
+    .link-main a{
+      color:var(--accent1);
+      font-weight:600;
+      text-decoration:none; /* remover subrayado por defecto */
+    }
+    .url{font-size:13px;color:#4e3c2e;}
+    .note{font-size:13px;color:#5a4a38;}
+    .item-actions{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap; /* en pantallas pequeñas los botones se envuelven */
+    }
+    .item-actions button{flex:1;font-size:13px;padding:8px;}
+    .muted{color:#6b553b;font-size:13px;}
+
+    .helper{
+      font-size:13px;
+      color:#4e3c2e;
+      text-align:center;
+      margin-top:8px;
+      font-family:"Cinzel", serif;
+    }
+
+    /* Herramientas para gestionar categorías */
+    .cat-tools{
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+      margin-top:8px;
+      flex-wrap:wrap;
+    }
+
+    footer{
+      text-align:center;
+      margin-top:40px;
+    }
+
+    /* Media query para móviles: simplifica disposición y hace botones full-width */
+    @media (max-width:600px){
+      body{padding:10px;}
+      button{width:100%;}         /* botones ocupan todo el ancho en móvil */
+      .btn-row{flex-direction:column;}
+      .cat-tools{flex-direction:column;}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- CABECERA VISIBLE -->
+  <header>
+    <h1>📜 Organizador Mágico del Gran Bodorrio</h1>
+    <!-- Emoji y texto para tono amigable; no afecta funcionalidad -->
+    <p class="lead">Guarda tus ideas, hechizos y preparativos para la boda más encantadora.</p>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="app">
+    <!-- Tarjeta con formulario para añadir un nuevo elemento -->
+    <section class="card">
+      <h2>Registrar nuevo objeto</h2>
+      <form id="addForm">
+        <!-- Campo título: requerido -->
+        <div>
+          <label>Título</label>
+          <input id="title" type="text" placeholder="Ej: Banquete en el Gran Comedor" required>
+          <!-- required evita envío si está vacío -->
+        </div>
+
+        <!-- Campo URL: tipo "url" ayuda a validación nativa del navegador -->
+        <div>
+          <label>URL</label>
+          <input id="url" type="url" placeholder="https://ejemplo.com">
+        </div>
+
+        <!-- Campo archivo: acepta imágenes y PDFs -->
+        <div>
+          <label>Archivo (imagen o PDF)</label>
+          <input id="fileInput" type="file" accept="image/*,.pdf">
+          <!-- accept limita el diálogo de selección a tipos útiles -->
+        </div>
+
+        <!-- Select de categorías (se rellena dinámicamente desde JS) -->
+        <div>
+          <label>Categoría</label>
+          <select id="category"></select>
+        </div>
+
+        <!-- Nota opcional: campo libre -->
+        <div>
+          <label>Nota (opcional)</label>
+          <textarea id="note" placeholder="Apunta cualquier recordatorio mágico..."></textarea>
+        </div>
+
+        <!-- Botones de acción: Guardar y Limpiar -->
+        <div class="btn-row">
+          <!-- type="submit" dispara el evento submit del form -->
+          <button type="submit" class="btn-primary">✨ Guardar</button>
+          <!-- botón de tipo "button" para acciones JS sin enviar formulario -->
+          <button type="button" id="resetBtn" class="btn-ghost">🪶 Limpiar</button>
+        </div>
+      </form>
+
+      <!-- Herramientas para gestionar categorías (añadir, renombrar, eliminar, reordenar) -->
+      <div class="cat-tools">
+        <button id="addCategoryBtn" class="small btn-ghost">+ Nueva categoría</button>
+        <button id="renameCategoryBtn" class="small btn-ghost">✏️ Renombrar</button>
+        <button id="deleteCategoryBtn" class="small btn-ghost">🗑️ Eliminar</button>
+        <button id="moveCategoryBtn" class="small btn-ghost">↕️ Reordenar</button>
+        <button id="presupuestoBtn" class="btn-primary small">💰 Presupuestos</button>
+      </div>
+    </section>
+
+    <!-- === PÁGINA DE PRESUPUESTOS (oculta por defecto) === -->
+    <section id="presupuestos" class="card" style="display:none">
+      <h2>💰 Presupuesto</h2>
+      <form id="formPresupuesto">
+        <div>
+          <label>Producto</label>
+          <input id="prodNombre" type="text" placeholder="Ej: Flores del banquete" required>
+        </div>
+        <div>
+          <label>Categoría</label>
+          <select id="prodCategoria"></select>
+        </div>
+        <div>
+          <label>Precio (€)</label>
+          <input id="prodPrecio" type="number" step="0.01" min="0" required>
+          <!-- step permite decimales; min evita precios negativos -->
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">➕ Añadir</button>
+          <button type="button" id="volverBtn" class="btn-ghost">⬅️ Volver</button>
+        </div>
+      </form>
+
+      <!-- Contenedor donde se renderiza la lista de productos presupuestados -->
+      <div id="listaPresupuesto" style="margin-top:15px;"></div>
+
+      <!-- Muestra del total calculado dinámicamente -->
+      <h3 style="margin-top:10px;text-align:right;color:var(--accent1)">
+        Total: <span id="totalPresupuesto">0.00</span> €
+      </h3>
+    </section>
+
+    <!-- Aquí se inyectan las categorías como <details> desde JS -->
+    <section id="categories"></section>
+
+    <!-- Nota al usuario sobre guardado automático -->
+    <p class="helper">Toca una sección para desplegarla. Todo se guarda con magia automática (localStorage).</p>
+  </main>
+
+  <!-- Pie con controles para exportar/importar datos (import usa un input[type=file] oculto) -->
+  <footer>
+    <button id="exportBtn" class="btn-ghost small">⬇️ Exportar datos</button>
+    <button id="importBtn" class="btn-ghost small">⬆️ Importar datos</button>
+    <input id="importFile" type="file" accept="application/json" style="display:none">
+    <!--
+      El input de import está oculto; al pulsar Importar se "clicka" con JS
+      y así el usuario puede seleccionar un .json para fusionar.
+    -->
+  </footer>
+
+  <script>
+/* ============================================================
+   🧙‍♀️ ORGANIZADOR MÁGICO — SCRIPT COMPLETO COMENTADO
+   ============================================================ */
+
+/* === CONFIGURACIÓN INICIAL === */
+// Categorías por defecto que se crean si el usuario no ha guardado ninguna aún
+const DEFAULT_CATEGORIES = [
+  { id:'banquete', name:'Banquete' },
+  { id:'decoracion', name:'Decoración' },
+  { id:'detalles', name:'Detalles' },
+  { id:'complementos', name:'Complementos' }
+];
+
+// Claves que usaremos en localStorage para guardar los datos
+const STORAGE_LINKS = 'hogwarts_links_v1';
+const STORAGE_CATS = 'hogwarts_categorias_v1';
+
+/* === LOCALSTORAGE PARA ENLACES Y CATEGORÍAS === */
+// Recuperamos los objetos guardados y las categorías; si no existen, creamos unas nuevas
+let links = JSON.parse(localStorage.getItem(STORAGE_LINKS) || '[]');
+let categories = JSON.parse(localStorage.getItem(STORAGE_CATS) || 'null') || DEFAULT_CATEGORIES;
+
+// Función abreviada para acceder a un elemento por su ID
+const el = id => document.getElementById(id);
+
+// Funciones para guardar los datos actualizados en localStorage
+const saveLinks = ()=>localStorage.setItem(STORAGE_LINKS, JSON.stringify(links));
+const saveCats = ()=>localStorage.setItem(STORAGE_CATS, JSON.stringify(categories));
+
+/* === INDEXEDDB PARA ARCHIVOS GRANDES ===
+   Aquí guardamos archivos binarios (PDFs o imágenes) sin límite de tamaño.
+   IndexedDB es una base de datos local integrada en el navegador.
+*/
+let db; // variable global donde guardaremos la conexión a la base de datos
+
+// Abrimos o creamos la base de datos "OrganizadorMagicoDB"
+const request = indexedDB.open("OrganizadorMagicoDB", 1);
+
+// Si la base no existe o se actualiza la versión, creamos el almacén "files"
+request.onupgradeneeded = (event) => {
+  db = event.target.result;
+  if (!db.objectStoreNames.contains("files")) {
+    db.createObjectStore("files", { keyPath: "id" }); // cada archivo tendrá un id único
+  }
+};
+
+// Cuando la base de datos se abre correctamente, guardamos la conexión
+request.onsuccess = (event) => { db = event.target.result; };
+
+// Si hay error al abrir la base de datos, lo mostramos en consola
+request.onerror = (event) => { console.error("Error al abrir IndexedDB:", event.target.errorCode); };
+
+/* === FUNCIÓN: GUARDAR ARCHIVO EN INDEXEDDB === */
+async function saveFileToDB(file) {
+  return new Promise((resolve, reject) => {
+    // Creamos una transacción con permisos de escritura
+    const transaction = db.transaction(["files"], "readwrite");
+    const store = transaction.objectStore("files");
+    const id = crypto.randomUUID(); // generamos un id único
+    // Guardamos un objeto con el nombre, tipo y contenido del archivo (blob)
+    const record = { id, name: file.name, type: file.type, blob: file };
+    const req = store.add(record);
+    req.onsuccess = () => resolve(id); // devolvemos el id si todo va bien
+    req.onerror = () => reject(req.error); // capturamos errores
+  });
+}
+
+/* === FUNCIÓN: RECUPERAR ARCHIVO DESDE INDEXEDDB === */
+async function getFileFromDB(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(["files"], "readonly"); // transacción solo de lectura
+    const store = tx.objectStore("files");
+    const req = store.get(id); // buscamos por id
+    req.onsuccess = () => resolve(req.result); // devolvemos el resultado (archivo)
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* === FUNCIÓN: ABRIR ARCHIVO EN NUEVA PESTAÑA === */
+async function verArchivo(id) {
+  // Recuperamos el archivo por su id
+  const record = await getFileFromDB(id);
+  if (!record) return alert("Archivo no encontrado en la base mágica 🧙‍♀️");
+  // Creamos una URL temporal para el blob del archivo
+  const url = URL.createObjectURL(record.blob);
+  // Abrimos el archivo (PDF o imagen) en una nueva pestaña
+  window.open(url, "_blank");
+}
+
+/* === RENDERIZADO DE CATEGORÍAS EN EL SELECT === */
+function renderCategoryOptions(){
+  const sel = el('category');
+  sel.innerHTML = '';
+  categories.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+/* === RENDERIZADO DE TODAS LAS CATEGORÍAS Y SUS ELEMENTOS === */
+function renderCategories(){
+  const cont = el('categories');
+  cont.innerHTML = '';
+  categories.forEach(cat=>{
+    // Filtramos los enlaces que pertenecen a esta categoría
+    const items = links.filter(l=>l.cat===cat.id);
+    const detail = document.createElement('details');
+    if (items.length) detail.open = true; // si hay elementos, se muestra abierta
+    const summary = document.createElement('summary');
+    summary.innerHTML = `<h3>⚡ ${cat.name}</h3><span class="gold-badge">${items.length}</span>`;
+    detail.appendChild(summary);
+    const content = document.createElement('div');
+    content.className = 'content';
+    // Si no hay elementos, mensaje por defecto
+    if (!items.length){
+      content.innerHTML = '<div class="muted">Sin encantamientos aún en esta categoría.</div>';
+    } else {
+      // Si hay elementos, se muestran uno a uno
+      items.forEach(item=>{
+        const box = document.createElement('div');
+        box.className = 'link-item';
+        box.innerHTML = `
+          <div class="link-main">
+            <strong>${item.title}</strong>
+            ${item.url ? `<div class="url"><a href="${item.url}" target="_blank">${item.url}</a></div>` : ''}
+            ${
+              // Si hay archivo, muestra un botón para abrirlo
+              item.fileId
+                ? item.fileType === "application/pdf"
+                  ? `<div><button class="btn-ghost small" onclick="verArchivo('${item.fileId}')">📄 Ver PDF adjunto</button></div>`
+                  : `<div><button class="btn-ghost small" onclick="verArchivo('${item.fileId}')">🖼️ Ver imagen</button></div>`
+                : ""
+            }
+            ${item.note ? `<div class="note">${item.note}</div>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn-ghost small" onclick="editLink('${item.id}')">Editar</button>
+            <button class="btn-primary small" onclick="dupLink('${item.id}')">Duplicar</button>
+            <button class="small" style="background:#7c1d1d;color:#fff" onclick="delLink('${item.id}')">Eliminar</button>
+          </div>`;
+        content.appendChild(box);
+      });
+    }
+    detail.appendChild(content);
+    cont.appendChild(detail);
+  });
+}
+
+/* === CRUD DE ENLACES === */
+// Añade un nuevo enlace u objeto mágico
+function addLink(data){
+  links.push({...data,id:crypto.randomUUID(),date:Date.now()});
+  saveLinks();
+  renderCategories();
+}
+
+// Elimina un enlace tras confirmar
+function delLink(id){
+  if(!confirm('¿Eliminar este hechizo?'))return;
+  links=links.filter(l=>l.id!==id);
+  saveLinks();
+  renderCategories();
+}
+
+// Duplica un elemento existente
+function dupLink(id){
+  const f=links.find(l=>l.id===id);
+  if(!f)return;
+  addLink({...f,id:crypto.randomUUID(),title:f.title+' (copia)'});
+}
+
+// Edita los datos de un elemento con prompts
+function editLink(id){
+  const f=links.find(l=>l.id===id);if(!f)return;
+  const t=prompt('Nuevo título del hechizo',f.title);if(t===null)return;
+  const u=prompt('Nueva URL mágica',f.url);if(u===null)return;
+  const n=prompt('Nueva nota',f.note||'');
+  f.title=t.trim();f.url=u.trim();f.note=n.trim();
+  saveLinks();
+  renderCategories();
+}
+
+/* === FORMULARIO DE NUEVO OBJETO === */
+el('addForm').addEventListener('submit', async e => {
+  e.preventDefault(); // evita el envío normal del formulario
+  const title = el('title').value.trim();
+  const url = el('url').value.trim();
+  const note = el('note').value.trim();
+  const cat = el('category').value;
+  const file = el('fileInput').files[0]; // archivo subido
+
+  let fileId = null;
+  let fileType = "";
+  // Si hay archivo, lo guardamos en IndexedDB y guardamos su id
+  if (file) {
+    fileId = await saveFileToDB(file);
+    fileType = file.type;
+  }
+
+  // Añadimos el nuevo objeto a la lista
+  addLink({ title, url, note, cat, fileId, fileType });
+  e.target.reset(); // limpiamos el formulario
+});
+
+/* === GESTIÓN DE CATEGORÍAS === */
+// Añadir nueva categoría
+el('addCategoryBtn').addEventListener('click',()=>{
+  const name=prompt('Nombre de la nueva categoría mágica:');if(!name)return;
+  const id=name.toLowerCase().replace(/\s+/g,'_');
+  if(categories.some(c=>c.id===id)){alert('Ya existe una categoría con ese nombre.');return;}
+  categories.push({id,name});
+  saveCats();renderCategoryOptions();renderCategories();
+  alert(`Categoría "${name}" añadida.`);
+});
+
+// Renombrar categoría existente
+el('renameCategoryBtn').addEventListener('click',()=>{
+  const current=prompt('Nombre actual de la categoría:');if(!current)return;
+  const cat=categories.find(c=>c.name.toLowerCase()===current.toLowerCase());
+  if(!cat){alert('Categoría no encontrada.');return;}
+  const newName=prompt('Nuevo nombre:',cat.name);if(!newName)return;
+  cat.name=newName.trim();
+  saveCats();renderCategoryOptions();renderCategories();
+  alert('Categoría renombrada.');
+});
+
+// Eliminar categoría y sus elementos
+el('deleteCategoryBtn').addEventListener('click',()=>{
+  const name=prompt('Nombre de la categoría a eliminar:');if(!name)return;
+  const cat=categories.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(!cat){alert('Categoría no encontrada.');return;}
+  if(!confirm(`¿Seguro que quieres eliminar "${cat.name}" y todos sus hechizos?`))return;
+  categories=categories.filter(c=>c.id!==cat.id);
+  links=links.filter(l=>l.cat!==cat.id);
+  saveCats();saveLinks();renderCategoryOptions();renderCategories();
+  alert('Categoría eliminada.');
+});
+
+// Mover categorías arriba o abajo
+el('moveCategoryBtn').addEventListener('click',()=>{
+  const name=prompt('Nombre de la categoría a mover:');if(!name)return;
+  const index=categories.findIndex(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(index===-1){alert('Categoría no encontrada.');return;}
+  const dir=prompt('Escribe "subir" o "bajar":').toLowerCase();
+  if(dir==='subir'&&index>0){[categories[index-1],categories[index]]=[categories[index],categories[index-1]];}
+  else if(dir==='bajar'&&index<categories.length-1){[categories[index+1],categories[index]]=[categories[index],categories[index+1]];}
+  else{alert('No se puede mover en esa dirección.');return;}
+  saveCats();renderCategoryOptions();renderCategories();
+  alert(`Categoría "${categories[index].name}" movida.`);
+});
+
+/* === EXPORTAR / IMPORTAR DATOS === */
+// Exporta los datos como archivo JSON
+el('exportBtn').addEventListener('click', () => {
+  const payload = { links, categories, presupuestos };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'organizador_magico.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+// Importa datos desde un archivo JSON
+el('importBtn').addEventListener('click', () => el('importFile').click());
+el('importFile').addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const obj = JSON.parse(text);
+    if (!obj.links || !obj.categories) { alert('❌ Archivo no válido o incompleto.'); return; }
+
+    // Variables de control
+    let nuevos = 0, actualizados = 0, nuevasCategorias = 0;
+
+    // Fusionar categorías
+    obj.categories.forEach((c) => {
+      const existente = categories.find(cat => cat.id === c.id || cat.name.toLowerCase() === c.name.toLowerCase());
+      if (existente) {
+        if (existente.name !== c.name) { existente.name = c.name; actualizados++; }
+      } else { categories.push({...c}); nuevos++; nuevasCategorias++; }
+    });
+
+    // Fusionar enlaces
+    obj.links.forEach((l) => {
+      const existente = links.find(x => x.title.toLowerCase() === l.title.toLowerCase() && x.cat === l.cat);
+      if (existente) {
+        if (existente.url !== l.url || existente.note !== l.note) {
+          existente.url = l.url; existente.note = l.note; actualizados++;
+        }
+      } else { l.id = l.id || crypto.randomUUID(); links.push(l); nuevos++; }
+    });
+
+    // Fusionar presupuestos
+    if (obj.presupuestos && Array.isArray(obj.presupuestos)) {
+      obj.presupuestos.forEach((p) => {
+        const existePres = presupuestos.find(x => x.nombre.toLowerCase() === p.nombre.toLowerCase() && x.categoria === p.categoria);
+        if (existePres) {
+          if (existePres.precio !== p.precio) { existePres.precio = p.precio; actualizados++; }
+        } else { presupuestos.push(p); nuevos++; }
+      });
+    }
+
+    // Guardar todo
+    saveLinks(); saveCats();
+    localStorage.setItem("presupuestos_v1", JSON.stringify(presupuestos));
+    renderCategoryOptions(); renderCategories(); renderPresupuestos();
+
+    alert(`✅ Importación completada.\n➕ ${nuevos} nuevos.\n🔁 ${actualizados} actualizados.\n🌸 ${nuevasCategorias} nuevas categorías.`);
+  } catch (err) {
+    alert('Error al leer el archivo: ' + err.message);
+  } finally { el('importFile').value = ''; }
+});
+
+/* === PÁGINA DE PRESUPUESTOS === */
+// Cargamos los presupuestos guardados
+let presupuestos = JSON.parse(localStorage.getItem("presupuestos_v1") || "[]");
+
+// Muestra todos los productos del presupuesto
+function renderPresupuestos(){
+  const cont = el("listaPresupuesto");
+  const total = el("totalPresupuesto");
+  cont.innerHTML = "";
+  let suma = 0;
+  presupuestos.forEach((p, i)=>{
+    suma += parseFloat(p.precio);
+    const div = document.createElement("div");
+    div.className = "link-item";
+    div.innerHTML = `
+      <strong>${p.nombre}</strong> (${p.categoria}) - ${p.precio} €
+      <div class="item-actions"><button class="small btn-ghost" onclick="borrarProducto(${i})">🗑️ Eliminar</button></div>`;
+    cont.appendChild(div);
+  });
+  total.textContent = suma.toFixed(2);
+  localStorage.setItem("presupuestos_v1", JSON.stringify(presupuestos));
+}
+
+// Eliminar producto del presupuesto
+function borrarProducto(i){ if(!confirm("¿Eliminar este producto?")) return; presupuestos.splice(i,1); renderPresupuestos(); }
+
+// Mostrar categorías en el select del formulario de presupuesto
+function renderCatPresupuesto(){
+  const sel = el("prodCategoria");
+  sel.innerHTML = "";
+  categories.forEach(c=>{
+    const opt = document.createElement("option");
+    opt.value = c.name;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+// Cambiar entre página principal y presupuestos
+el("presupuestoBtn").addEventListener("click", ()=>{
+  document.querySelector(".app > .card").style.display="none";
+  el("categories").style.display="none";
+  el("presupuestos").style.display="block";
+  renderCatPresupuesto();
+  renderPresupuestos();
+});
+
+// Botón volver desde presupuestos
+el("volverBtn").addEventListener("click", ()=>{
+  document.querySelector(".app > .card").style.display="block";
+  el("categories").style.display="block";
+  el("presupuestos").style.display="none";
+});
+
+// Añadir producto al presupuesto
+el("formPresupuesto").addEventListener("submit", e=>{
+  e.preventDefault();
+  const nombre = el("prodNombre").value.trim();
+  const categoria = el("prodCategoria").value;
+  const precio = parseFloat(el("prodPrecio").value);
+  if(!nombre || isNaN(precio)) return alert("Completa todos los campos.");
+  presupuestos.push({nombre, categoria, precio});
+  e.target.reset();
+  renderPresupuestos();
+});
+
+/* === INICIALIZACIÓN === */
+// Cargamos categorías y elementos al iniciar la aplicación
+renderCategoryOptions();
+renderCategories();
+</script>
+
+</body>
+</html>
